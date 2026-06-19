@@ -18,7 +18,7 @@ def main():
             else:
                 print(f"{command[5:]}: command not found")
         else:
-            print(f"{command}: command not found")
+            print(f"{command}: not found")
 
 
 if __name__ == "__main__":
