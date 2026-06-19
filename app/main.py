@@ -4,6 +4,7 @@ import re
 import subprocess
 
 def main():
+    jobs = []  # list of (job_number, Popen, command_text)
     while True:
         sys.stdout.write("$ ")
         sys.stdout.flush()
@@ -12,6 +13,12 @@ def main():
         except EOFError:
             break
         builtin_commands = ["exit", "echo", "type", "pwd", "cd", "jobs"]
+
+        # Detect a trailing `&` -> run the command in the background.
+        background = False
+        if command.rstrip().endswith("&"):
+            background = True
+            command = command.rstrip()[:-1].rstrip()
 
         # Parse trailing redirections. fd: ""/"1" -> stdout, "2" -> stderr.
         # operator: ">" truncates, ">>" appends.
@@ -76,9 +83,18 @@ def main():
             for directory in path_dirs:
                 full_path = os.path.join(directory, cmd)
                 if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
-                    subprocess.run([cmd] + args, executable=full_path,
-                                   stdout=out if out else None,
-                                   stderr=err if err else None)
+                    if background:
+                        proc = subprocess.Popen(
+                            [cmd] + args, executable=full_path,
+                            stdout=out if out else None,
+                            stderr=err if err else None)
+                        job_number = len(jobs) + 1
+                        jobs.append((job_number, proc, command))
+                        print(f"[{job_number}] {proc.pid}")
+                    else:
+                        subprocess.run([cmd] + args, executable=full_path,
+                                       stdout=out if out else None,
+                                       stderr=err if err else None)
                     found = True
                     break
             if not found:
