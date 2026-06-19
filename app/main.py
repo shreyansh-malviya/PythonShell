@@ -2,21 +2,25 @@ import sys
 
 
 def main():
-    # TODO: Uncomment the code below to pass the first stage
+    builtin_commands = ["exit", "echo", "type"]
     while True:
         sys.stdout.write("$ ")
+        sys.stdout.flush()
         command = input()
-        # print(command[:4])
-        if command == "exit":
+        parts = command.split()
+        if not parts:
+            continue
+        cmd, args = parts[0], parts[1:]
+        if cmd == "exit":
             break
-        if command[:4] == "echo":
-            print(command[5:])
-        builtin_commands = ["exit", "echo", "type"]
-        if command[:4] == "type":
-            if command[5:] in builtin_commands:
-                print(command[5:]+" is a shell builtin")
+        elif cmd == "echo":
+            print(" ".join(args))
+        elif cmd == "type":
+            target = args[0] if args else ""
+            if target in builtin_commands:
+                print(f"{target} is a shell builtin")
             else:
-                print(f"{command[5:]}: not found")
+                print(f"{target}: not found")
         else:
             print(f"{command}: command not found")
 
