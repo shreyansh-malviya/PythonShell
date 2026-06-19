@@ -13,22 +13,24 @@ def main():
             break
         builtin_commands = ["exit", "echo", "type", "pwd", "cd"]
 
-        # Parse trailing redirections: `> file` / `1> file` (stdout), `2> file` (stderr)
-        stdout_file = None
-        stderr_file = None
+        # Parse trailing redirections. fd: ""/"1" -> stdout, "2" -> stderr.
+        # operator: ">" truncates, ">>" appends.
+        stdout_redir = None  # (filename, mode)
+        stderr_redir = None
         while True:
-            m = re.search(r'\s(\d?)>\s*(\S+)\s*$', command)
+            m = re.search(r'\s(\d?)(>>?)\s*(\S+)\s*$', command)
             if not m:
                 break
-            fd, fname = m.group(1), m.group(2)
+            fd, op, fname = m.group(1), m.group(2), m.group(3)
+            mode = "a" if op == ">>" else "w"
             if fd == "2":
-                stderr_file = fname
+                stderr_redir = (fname, mode)
             else:  # "" or "1" -> stdout
-                stdout_file = fname
+                stdout_redir = (fname, mode)
             command = command[:m.start()]
 
-        out = open(stdout_file, "w") if stdout_file else None
-        err = open(stderr_file, "w") if stderr_file else None
+        out = open(stdout_redir[0], stdout_redir[1]) if stdout_redir else None
+        err = open(stderr_redir[0], stderr_redir[1]) if stderr_redir else None
 
         def emit(text):
             print(text, file=out if out else sys.stdout)
