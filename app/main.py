@@ -295,8 +295,9 @@ def main():
     jobs = []  # list of {"num": int, "proc": Popen, "cmd": str}
 
     while True:
-        # NOTE: auto-reap before prompt is enabled at the "Reap before the next
-        # prompt" stage (bv8). Until then, reaping happens only on `jobs`.
+        # Auto-reap completed background jobs before showing each prompt: print
+        # their Done line and drop them from the table (bv8).
+        reap_before_prompt(jobs)
         sys.stdout.write("$ ")
         sys.stdout.flush()
         try:
