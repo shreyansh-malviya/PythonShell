@@ -11,7 +11,7 @@ def main():
             command = input()
         except EOFError:
             break
-        builtin_commands = ["exit", "echo", "type", "pwd", "cd"]
+        builtin_commands = ["exit", "echo", "type", "pwd", "cd", "jobs"]
 
         # Parse trailing redirections. fd: ""/"1" -> stdout, "2" -> stderr.
         # operator: ">" truncates, ">>" appends.
@@ -57,6 +57,9 @@ def main():
                     emit(f"{cmd}: not found")
         elif command == "pwd":
             emit(os.getcwd())
+        elif parts and parts[0] == "jobs":
+            # No background jobs tracked yet; produce no output.
+            pass
         elif parts and parts[0] == "cd":
             target = parts[1] if len(parts) > 1 else os.environ.get("HOME", "/")
             if target == "~":
