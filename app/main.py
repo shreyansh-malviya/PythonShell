@@ -7,7 +7,9 @@ def main():
         sys.stdout.write("$ ")
         command = input()
         if command == "exit":
-            exit()
+            break
+        if command[:3] == "echo":
+            print(command[5:])
         print(f"{command}: command not found")
 
 
