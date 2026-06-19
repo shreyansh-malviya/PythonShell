@@ -11,6 +11,12 @@ def main():
             break
         if command[:4] == "echo":
             print(command[5:])
+        builtin_commands = ["exit", "echo", "type"]
+        if command[:4] == "type":
+            if command[5:] in builtin_commands:
+                print(command[5:]+" is a shell builtin")
+            else:
+                print(f"{command}: command not found")
         else:
             print(f"{command}: command not found")
 
