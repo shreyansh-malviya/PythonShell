@@ -136,7 +136,9 @@ def parse_segment(tokens):
 # Helpers
 # ---------------------------------------------------------------------------
 def find_executable(name):
-    if "/" in name or "\\" in name:
+    # On POSIX, only '/' is a path separator; a backslash is a valid filename
+    # character, so don't treat it as path-like.
+    if "/" in name:
         return name if os.path.isfile(name) and os.access(name, os.X_OK) else None
     for directory in os.environ.get("PATH", "").split(os.pathsep):
         full_path = os.path.join(directory, name)
