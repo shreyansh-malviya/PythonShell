@@ -13,14 +13,22 @@ def main():
             break
         builtin_commands = ["exit", "echo", "type", "pwd", "cd"]
 
-        # Parse a trailing stdout redirection: `> file` or `1> file`
-        redirect_file = None
-        m = re.search(r'\s1?>\s*(\S+)\s*$', command)
-        if m:
-            redirect_file = m.group(1)
+        # Parse trailing redirections: `> file` / `1> file` (stdout), `2> file` (stderr)
+        stdout_file = None
+        stderr_file = None
+        while True:
+            m = re.search(r'\s(\d?)>\s*(\S+)\s*$', command)
+            if not m:
+                break
+            fd, fname = m.group(1), m.group(2)
+            if fd == "2":
+                stderr_file = fname
+            else:  # "" or "1" -> stdout
+                stdout_file = fname
             command = command[:m.start()]
 
-        out = open(redirect_file, "w") if redirect_file else None
+        out = open(stdout_file, "w") if stdout_file else None
+        err = open(stderr_file, "w") if stderr_file else None
 
         def emit(text):
             print(text, file=out if out else sys.stdout)
@@ -64,7 +72,8 @@ def main():
                 full_path = os.path.join(directory, cmd)
                 if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
                     subprocess.run([cmd] + args, executable=full_path,
-                                   stdout=out if out else None)
+                                   stdout=out if out else None,
+                                   stderr=err if err else None)
                     found = True
                     break
             if not found:
@@ -72,6 +81,8 @@ def main():
 
         if out:
             out.close()
+        if err:
+            err.close()
 
 
 if __name__ == "__main__":
