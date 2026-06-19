@@ -65,8 +65,16 @@ def main():
         elif command == "pwd":
             emit(os.getcwd())
         elif parts and parts[0] == "jobs":
-            # No background jobs tracked yet; produce no output.
-            pass
+            running = [j for j in jobs if j[1].poll() is None]
+            for i, (job_number, proc, cmd_text) in enumerate(running):
+                # Most recent job gets `+`, the one before it `-`, others ` `.
+                if i == len(running) - 1:
+                    marker = "+"
+                elif i == len(running) - 2:
+                    marker = "-"
+                else:
+                    marker = " "
+                emit(f"[{job_number}]{marker}  {'Running':<24}{cmd_text} &")
         elif parts and parts[0] == "cd":
             target = parts[1] if len(parts) > 1 else os.environ.get("HOME", "/")
             if target == "~":
